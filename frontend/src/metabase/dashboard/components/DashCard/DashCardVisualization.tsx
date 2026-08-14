@@ -1,10 +1,12 @@
+import { useMergedRef } from "@mantine/hooks";
 import cx from "classnames";
 import type { LocationDescriptorObject } from "history";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { push } from "react-router-redux";
 import { t } from "ttag";
 import _ from "underscore";
 
+import { useToast } from "metabase/common/hooks/use-toast";
 import CS from "metabase/css/core/index.css";
 import { setParameterValuesFromQueryParams } from "metabase/dashboard/actions/parameters";
 import { useDashboardContext } from "metabase/dashboard/context";
@@ -26,6 +28,7 @@ import { Flex, Group, type IconProps, Menu, Title } from "metabase/ui";
 import { isVirtualDashCard } from "metabase/utils/dashboard";
 import { measureTextWidth } from "metabase/utils/measure-text";
 import { getVisualizationRaw, isCartesianChart } from "metabase/visualizations";
+import { TableAutoScrollProvider } from "metabase/visualizations/components/TableInteractive/TableAutoScrollContext";
 import Visualization from "metabase/visualizations/components/Visualization";
 import { DashCardLoadingView } from "metabase/visualizations/components/Visualization/LoadingView/DashCardLoadingView";
 import type { LoadingViewProps } from "metabase/visualizations/components/Visualization/LoadingView/LoadingView";
@@ -67,6 +70,12 @@ import { ClickBehaviorSidebarOverlay } from "./ClickBehaviorSidebarOverlay/Click
 import { DashCardMenu } from "./DashCardMenu/DashCardMenu";
 import { DashCardParameterMapper } from "./DashCardParameterMapper/DashCardParameterMapper";
 import S from "./DashCardVisualization.module.css";
+import {
+  TableAutoScrollControls,
+  TableAutoScrollHeaderButton,
+  useTableAutoScroll,
+} from "./TableAutoScroll";
+import AutoScrollS from "./TableAutoScroll/TableAutoScrollControls.module.css";
 import { getDashcardTokenId, getDashcardUuid } from "./dashcard-ids";
 import type { DashCardOnChangeCardAndRunHandler } from "./types";
 import {
@@ -174,6 +183,8 @@ export function DashCardVisualization({
   } = useDashboardContext();
 
   const dispatch = useDispatch();
+  const [sendToast] = useToast();
+  const presentationRootRef = useRef<HTMLDivElement>(null);
 
   const onSameOriginNavigation = useCallback(
     (location: LocationDescriptorObject) => {
@@ -312,6 +323,73 @@ export function DashCardVisualization({
 
   const series =
     PLUGIN_CONTENT_TRANSLATION.useTranslateSeries(untranslatedSeries);
+
+  const autoScrollResetKey = `${dashcard.id}:${series[0]?.started_at ?? ""}:${series[0]?.data?.rows.length ?? 0}`;
+  const handleNoAutoScrollOverflow = useCallback(() => {
+    sendToast({ message: t`The entire table is already visible.` });
+    if (document.fullscreenElement === presentationRootRef.current) {
+      void document.exitFullscreen();
+    }
+  }, [sendToast]);
+  const {
+    direction: autoScrollDirection,
+    isActive: isAutoScrollActive,
+    isPaused: isAutoScrollPaused,
+    pauseAtEnds: autoScrollPauseAtEnds,
+    registerScrollContainer,
+    setDirection: setAutoScrollDirection,
+    setPauseAtEnds: setAutoScrollPauseAtEnds,
+    setSpeed: setAutoScrollSpeed,
+    speed: autoScrollSpeed,
+    start: startAutoScroll,
+    stop: stopAutoScroll,
+    togglePaused: toggleAutoScrollPaused,
+  } = useTableAutoScroll({
+    onNoOverflow: handleNoAutoScrollOverflow,
+    resetKey: autoScrollResetKey,
+  });
+  const isTableAutoScrollAvailable =
+    !isEditing && question != null && series[0]?.card.display === "table";
+  const isTablePaginated = Boolean(
+    series[0]?.card.visualization_settings?.["table.pagination"],
+  );
+
+  useEffect(() => {
+    if (!isTableAutoScrollAvailable && isAutoScrollActive) {
+      stopAutoScroll();
+    }
+  }, [isAutoScrollActive, isTableAutoScrollAvailable, stopAutoScroll]);
+
+  const handlePresentationButtonClick = useCallback(() => {
+    if (isAutoScrollActive) {
+      toggleAutoScrollPaused();
+      return;
+    }
+
+    if (!startAutoScroll({ allowWithoutOverflow: isTablePaginated })) {
+      sendToast({ message: t`The entire table is already visible.` });
+      return;
+    }
+
+    if (presentationRootRef.current?.requestFullscreen) {
+      void presentationRootRef.current.requestFullscreen().catch(() => {
+        // Auto scroll still works when the browser blocks fullscreen.
+      });
+    }
+  }, [
+    isAutoScrollActive,
+    isTablePaginated,
+    sendToast,
+    startAutoScroll,
+    toggleAutoScrollPaused,
+  ]);
+
+  const handleStopPresentation = useCallback(() => {
+    stopAutoScroll();
+    if (document.fullscreenElement === presentationRootRef.current) {
+      void document.exitFullscreen();
+    }
+  }, [stopAutoScroll]);
 
   const handleOnUpdateVisualizationSettings = useCallback(
     (settings: VisualizationSettings) => {
@@ -462,12 +540,19 @@ export function DashCardVisualization({
 
     const showInlineParams = inlineParameters.length > 0 && hasViewAccess;
 
-    if (!showMenu && !showInlineParams) {
+    if (!showMenu && !showInlineParams && !isTableAutoScrollAvailable) {
       return null;
     }
 
     return (
       <Group>
+        {isTableAutoScrollAvailable && (
+          <TableAutoScrollHeaderButton
+            isActive={isAutoScrollActive}
+            isPaused={isAutoScrollPaused}
+            onClick={handlePresentationButtonClick}
+          />
+        )}
         {showInlineParams && (
           <CollapsibleDashboardParameterList
             className={S.InlineParametersList}
@@ -499,11 +584,14 @@ export function DashCardVisualization({
     );
   }, [
     cardTitle,
+    isAutoScrollActive,
+    isAutoScrollPaused,
     dashboard,
     dashcard,
     dashcardMenu,
     datasets,
     isEditing,
+    isTableAutoScrollAvailable,
     inlineParameters,
     onChangeCardAndRun,
     onEditVisualization,
@@ -512,6 +600,7 @@ export function DashCardVisualization({
     titleMenuItems,
     shouldCollapseList,
     parameterListRef,
+    handlePresentationButtonClick,
   ]);
 
   const { getExtraDataForClick } = useClickBehaviorData({
@@ -522,58 +611,86 @@ export function DashCardVisualization({
     <DashCardLoadingView {...loadingViewProps} display={question?.display()} />
   );
 
+  const mergedContainerRef = useMergedRef(containerRef, presentationRootRef);
+
   return (
     <div
-      className={cx(S.VisualizationContainer, CS.flexFull, CS.fullHeight, {
-        [CS.pointerEventsNone]: isEditingDashboardLayout,
-      })}
-      ref={containerRef}
+      data-testid="table-auto-scroll-presentation-root"
+      className={cx(
+        S.VisualizationContainer,
+        AutoScrollS.presentationRoot,
+        CS.flexFull,
+        CS.fullHeight,
+        {
+          [CS.pointerEventsNone]: isEditingDashboardLayout,
+        },
+      )}
+      ref={mergedContainerRef}
     >
       <EmbeddingEntityContextProvider uuid={uuid ?? null} token={token ?? null}>
-        <Visualization
-          className={cx(S.Visualization, CS.flexFull, {
-            [CS.overflowAuto]: visualizationOverlay,
-            [CS.overflowHidden]: !visualizationOverlay,
-          })}
-          dashboard={dashboard ?? undefined}
-          dashcard={dashcard}
-          rawSeries={series}
-          visualizerRawSeries={
-            isVisualizerDashboardCard(dashcard) ? rawSeries : undefined
-          }
-          metadata={metadata}
-          mode={getClickActionMode}
-          getHref={getHref}
-          gridSize={gridSize}
-          totalNumGridCols={totalNumGridCols}
-          headerIcon={headerIcon}
-          expectedDuration={expectedDuration}
-          error={error?.message}
-          errorIcon={error?.icon}
-          showTitle={cardTitled}
-          canToggleSeriesVisibility={!isEditing}
-          isAction={isAction}
-          isDashboard
-          isSlow={isSlow}
-          isFullscreen={isFullscreen}
-          isEditing={isEditing}
-          isPreviewing={isPreviewing}
-          isEditingParameter={isEditingParameter}
-          isMobile={isMobile}
-          actionButtons={actionButtons}
-          replacementContent={visualizationOverlay}
-          getExtraDataForClick={getExtraDataForClick}
-          onUpdateVisualizationSettings={handleOnUpdateVisualizationSettings}
-          onTogglePreviewing={onTogglePreviewing}
-          onChangeCardAndRun={onChangeCardAndRun}
-          onChangeLocation={onChangeLocation}
-          renderLoadingView={renderLoadingView}
-          titleMenuItems={titleMenuItems}
-          errorMessageOverride={visualizerErrMsg}
-          enableEntityNavigation={enableEntityNavigation}
-          onSameOriginNavigation={onSameOriginNavigation}
-          autoAdjustSettings
-        />
+        <TableAutoScrollProvider
+          isActive={isAutoScrollActive}
+          registerScrollContainer={registerScrollContainer}
+        >
+          <Visualization
+            className={cx(S.Visualization, CS.flexFull, {
+              [CS.overflowAuto]: visualizationOverlay,
+              [CS.overflowHidden]: !visualizationOverlay,
+            })}
+            dashboard={dashboard ?? undefined}
+            dashcard={dashcard}
+            rawSeries={series}
+            visualizerRawSeries={
+              isVisualizerDashboardCard(dashcard) ? rawSeries : undefined
+            }
+            metadata={metadata}
+            mode={getClickActionMode}
+            getHref={getHref}
+            gridSize={gridSize}
+            totalNumGridCols={totalNumGridCols}
+            headerIcon={headerIcon}
+            expectedDuration={expectedDuration}
+            error={error?.message}
+            errorIcon={error?.icon}
+            showTitle={cardTitled}
+            canToggleSeriesVisibility={!isEditing}
+            isAction={isAction}
+            isDashboard
+            isSlow={isSlow}
+            isFullscreen={isFullscreen}
+            isEditing={isEditing}
+            isPreviewing={isPreviewing}
+            isEditingParameter={isEditingParameter}
+            isMobile={isMobile}
+            actionButtons={actionButtons}
+            replacementContent={visualizationOverlay}
+            getExtraDataForClick={getExtraDataForClick}
+            onUpdateVisualizationSettings={handleOnUpdateVisualizationSettings}
+            onTogglePreviewing={onTogglePreviewing}
+            onChangeCardAndRun={onChangeCardAndRun}
+            onChangeLocation={onChangeLocation}
+            renderLoadingView={renderLoadingView}
+            titleMenuItems={titleMenuItems}
+            errorMessageOverride={visualizerErrMsg}
+            enableEntityNavigation={enableEntityNavigation}
+            onSameOriginNavigation={onSameOriginNavigation}
+            autoAdjustSettings
+          />
+        </TableAutoScrollProvider>
+        {isAutoScrollActive && (
+          <TableAutoScrollControls
+            direction={autoScrollDirection}
+            isPaused={isAutoScrollPaused}
+            pauseAtEnds={autoScrollPauseAtEnds}
+            presentationRootRef={presentationRootRef}
+            speed={autoScrollSpeed}
+            onDirectionChange={setAutoScrollDirection}
+            onPauseAtEndsChange={setAutoScrollPauseAtEnds}
+            onSpeedChange={setAutoScrollSpeed}
+            onStop={handleStopPresentation}
+            onTogglePaused={toggleAutoScrollPaused}
+          />
+        )}
       </EmbeddingEntityContextProvider>
     </div>
   );

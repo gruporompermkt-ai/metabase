@@ -43961,3 +43961,79 @@ msgstr ""
 #: resources/automagic_dashboards/table/TransactionTable/ByCountry.yaml
 msgid "Top 10 countries by sales"
 msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Presentation"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Continue presentation"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Pause presentation"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/DashCardVisualization.tsx
+msgid "The entire table is already visible."
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Auto scroll"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Auto scroll settings"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Slow"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Fast"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Very fast"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Down and up"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Down, then restart"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "No pause"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "2 seconds"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "3 seconds"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "5 seconds"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Speed"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Direction"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Pause at the ends"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Stop presentation"
+msgstr ""

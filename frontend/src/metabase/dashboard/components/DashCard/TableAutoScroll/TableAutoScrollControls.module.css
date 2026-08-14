@@ -1,0 +1,27 @@
+.presentationRoot {
+  position: relative;
+  min-height: 0;
+}
+
+.presentationRoot:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  padding: 0.75rem;
+  background-color: var(--mb-color-background-page);
+}
+
+.controls {
+  position: absolute;
+  z-index: 10;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--mb-color-border);
+  background-color: var(--mb-color-background-primary);
+  color: var(--mb-color-text-primary);
+  white-space: nowrap;
+}
+
+.settings {
+  width: 20rem;
+}

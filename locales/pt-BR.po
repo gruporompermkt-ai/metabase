@@ -41142,3 +41142,78 @@ msgstr "Aquisição de usuários por país"
 msgid "Top 10 countries by sales"
 msgstr "10 primeiros países em vendas"
 
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Presentation"
+msgstr "Apresentação"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Continue presentation"
+msgstr "Continuar apresentação"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Pause presentation"
+msgstr "Pausar apresentação"
+
+#: frontend/src/metabase/dashboard/components/DashCard/DashCardVisualization.tsx
+msgid "The entire table is already visible."
+msgstr "A tabela inteira já está visível."
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Auto scroll"
+msgstr "Rolagem automática"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Auto scroll settings"
+msgstr "Configurações da rolagem automática"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Slow"
+msgstr "Lenta"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Fast"
+msgstr "Rápida"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Very fast"
+msgstr "Muito rápida"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Down and up"
+msgstr "Ida e volta"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Down, then restart"
+msgstr "Descer e reiniciar"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "No pause"
+msgstr "Sem pausa"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "2 seconds"
+msgstr "2 segundos"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "3 seconds"
+msgstr "3 segundos"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "5 seconds"
+msgstr "5 segundos"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Speed"
+msgstr "Velocidade"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Direction"
+msgstr "Direção"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Pause at the ends"
+msgstr "Pausa nas extremidades"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Stop presentation"
+msgstr "Encerrar apresentação"

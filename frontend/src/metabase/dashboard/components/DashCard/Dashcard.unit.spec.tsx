@@ -236,6 +236,47 @@ describe("DashCard", () => {
     expect(within(visualizationRoot).getByText("Daniel Boone")).toBeVisible();
   });
 
+  it("should show the presentation button only for table cards", () => {
+    setup();
+
+    expect(screen.getByTestId("table-auto-scroll-button")).toBeVisible();
+  });
+
+  it("should start table auto scroll and request fullscreen", () => {
+    setup();
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    const scrollContainer = screen.getByTestId("table-scroll-container");
+    Object.defineProperties(scrollContainer, {
+      clientHeight: { configurable: true, value: 100 },
+      scrollHeight: { configurable: true, value: 300 },
+    });
+
+    const presentationRoot = screen.getByTestId(
+      "table-auto-scroll-presentation-root",
+    );
+    presentationRoot.requestFullscreen = jest.fn().mockResolvedValue(undefined);
+
+    act(() => screen.getByTestId("table-auto-scroll-button").click());
+
+    expect(presentationRoot.requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("table-auto-scroll-controls")).toBeVisible();
+  });
+
+  it("should not show the presentation button for non-table cards", () => {
+    const chartDashcard = createMockDashboardCard({
+      card: createMockCard({ display: "bar" }),
+    });
+
+    setup({ dashcard: chartDashcard });
+
+    expect(
+      screen.queryByTestId("table-auto-scroll-button"),
+    ).not.toBeInTheDocument();
+  });
+
   it("should show a text card", () => {
     const textCard = createMockTextDashboardCard({ text: "Hello, world!" });
     setup({
