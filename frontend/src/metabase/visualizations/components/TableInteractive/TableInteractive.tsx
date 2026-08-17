@@ -752,8 +752,26 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
       return;
     }
 
-    registerScrollContainer(tableProps.gridRef.current);
-    return () => registerScrollContainer(null);
+    // DataGrid assigns its scroll ref from an effect of its own. Waiting for a
+    // frame makes sure we register the real grid instead of the initial null
+    // value (which would otherwise make auto scroll think there is no overflow).
+    let animationFrameId: number | null = null;
+    const registerGrid = () => {
+      const grid = tableProps.gridRef.current;
+      if (grid) {
+        registerScrollContainer(grid);
+      } else {
+        animationFrameId = requestAnimationFrame(registerGrid);
+      }
+    };
+
+    registerGrid();
+    return () => {
+      if (animationFrameId != null) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      registerScrollContainer(null);
+    };
   }, [registerScrollContainer, tableProps.gridRef]);
 
   const infoPopoversDisabled = getInfoPopoversDisabled({
