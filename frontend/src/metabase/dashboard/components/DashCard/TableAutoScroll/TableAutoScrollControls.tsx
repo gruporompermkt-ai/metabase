@@ -77,6 +77,32 @@ interface HeaderButtonProps {
   onClick: () => void;
 }
 
+interface HeaderSettingsProps {
+  direction: TableAutoScrollDirection;
+  pauseAtEnds: number;
+  speed: TableAutoScrollSpeed;
+  onDirectionChange: (direction: TableAutoScrollDirection) => void;
+  onPauseAtEndsChange: (pause: number) => void;
+  onSpeedChange: (speed: TableAutoScrollSpeed) => void;
+}
+
+const getSpeedOptions = () => [
+  { value: "slow", label: t`Slow` },
+  { value: "normal", label: t`Normal` },
+  { value: "fast", label: t`Fast` },
+  { value: "very-fast", label: t`Very fast` },
+];
+const getDirectionOptions = () => [
+  { value: "bounce", label: t`Down and up` },
+  { value: "down", label: t`Down, then restart` },
+];
+const getPauseOptions = () => [
+  { value: "0", label: t`No pause` },
+  { value: "2000", label: t`2 seconds` },
+  { value: "3000", label: t`3 seconds` },
+  { value: "5000", label: t`5 seconds` },
+];
+
 export function TableAutoScrollHeaderButton({
   isActive,
   isPaused,
@@ -102,6 +128,77 @@ export function TableAutoScrollHeaderButton({
         {t`Presentation`}
       </Button>
     </Tooltip>
+  );
+}
+
+export function TableAutoScrollHeaderSettings({
+  direction,
+  pauseAtEnds,
+  speed,
+  onDirectionChange,
+  onPauseAtEndsChange,
+  onSpeedChange,
+}: HeaderSettingsProps) {
+  const speedOptions = getSpeedOptions();
+  const directionOptions = getDirectionOptions();
+  const pauseOptions = getPauseOptions();
+
+  return (
+    <Popover position="bottom-end" shadow="md" withinPortal={false}>
+      <Popover.Target>
+        <Tooltip label={t`Presentation settings`}>
+          <ActionIcon
+            aria-label={t`Presentation settings`}
+            data-testid="table-auto-scroll-header-settings"
+            variant="subtle"
+          >
+            <Icon name="gear" />
+          </ActionIcon>
+        </Tooltip>
+      </Popover.Target>
+      <Popover.Dropdown className={S.settings}>
+        <Stack gap="sm">
+          <Text fw={700}>{t`Presentation settings`}</Text>
+          <Select
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: false }}
+            data={speedOptions}
+            label={t`Speed`}
+            value={speed}
+            onChange={(value) => {
+              if (value && isSpeed(value)) {
+                onSpeedChange(value);
+              }
+            }}
+          />
+          <Select
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: false }}
+            data={directionOptions}
+            label={t`Direction`}
+            value={direction}
+            onChange={(value) => {
+              if (value && isDirection(value)) {
+                onDirectionChange(value);
+              }
+            }}
+          />
+          <Select
+            allowDeselect={false}
+            comboboxProps={{ withinPortal: false }}
+            data={pauseOptions}
+            label={t`Pause at the ends`}
+            value={String(pauseAtEnds)}
+            onChange={(value) => {
+              const pause = value == null ? NaN : Number(value);
+              if (PAUSE_VALUES.includes(pause)) {
+                onPauseAtEndsChange(pause);
+              }
+            }}
+          />
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
   );
 }
 
@@ -200,31 +297,6 @@ export function TableAutoScrollControls({
     }
   }, [presentationRootRef]);
 
-  const speedOptions = useMemo(
-    () => [
-      { value: "slow", label: t`Slow` },
-      { value: "normal", label: t`Normal` },
-      { value: "fast", label: t`Fast` },
-      { value: "very-fast", label: t`Very fast` },
-    ],
-    [],
-  );
-  const directionOptions = useMemo(
-    () => [
-      { value: "bounce", label: t`Down and up` },
-      { value: "down", label: t`Down, then restart` },
-    ],
-    [],
-  );
-  const pauseOptions = useMemo(
-    () => [
-      { value: "0", label: t`No pause` },
-      { value: "2000", label: t`2 seconds` },
-      { value: "3000", label: t`3 seconds` },
-      { value: "5000", label: t`5 seconds` },
-    ],
-    [],
-  );
   const fontOptions = useMemo(
     () => [
       { value: "Lato", label: "Lato" },
@@ -245,6 +317,9 @@ export function TableAutoScrollControls({
     ],
     [],
   );
+  const speedOptions = getSpeedOptions();
+  const directionOptions = getDirectionOptions();
+  const pauseOptions = getPauseOptions();
 
   return (
     <>

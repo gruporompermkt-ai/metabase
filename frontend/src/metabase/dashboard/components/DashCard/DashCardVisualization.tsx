@@ -73,6 +73,7 @@ import S from "./DashCardVisualization.module.css";
 import {
   TableAutoScrollControls,
   TableAutoScrollHeaderButton,
+  TableAutoScrollHeaderSettings,
   useTableAutoScroll,
 } from "./TableAutoScroll";
 import AutoScrollS from "./TableAutoScroll/TableAutoScrollControls.module.css";
@@ -547,11 +548,23 @@ export function DashCardVisualization({
     return (
       <Group>
         {isTableAutoScrollAvailable && (
-          <TableAutoScrollHeaderButton
-            isActive={isAutoScrollActive}
-            isPaused={isAutoScrollPaused}
-            onClick={handlePresentationButtonClick}
-          />
+          <Group gap="xs" wrap="nowrap">
+            <TableAutoScrollHeaderButton
+              isActive={isAutoScrollActive}
+              isPaused={isAutoScrollPaused}
+              onClick={handlePresentationButtonClick}
+            />
+            {!isAutoScrollActive && (
+              <TableAutoScrollHeaderSettings
+                direction={autoScrollDirection}
+                pauseAtEnds={autoScrollPauseAtEnds}
+                speed={autoScrollSpeed}
+                onDirectionChange={setAutoScrollDirection}
+                onPauseAtEndsChange={setAutoScrollPauseAtEnds}
+                onSpeedChange={setAutoScrollSpeed}
+              />
+            )}
+          </Group>
         )}
         {showInlineParams && (
           <CollapsibleDashboardParameterList
@@ -586,6 +599,9 @@ export function DashCardVisualization({
     cardTitle,
     isAutoScrollActive,
     isAutoScrollPaused,
+    autoScrollDirection,
+    autoScrollPauseAtEnds,
+    autoScrollSpeed,
     dashboard,
     dashcard,
     dashcardMenu,
@@ -601,6 +617,9 @@ export function DashCardVisualization({
     shouldCollapseList,
     parameterListRef,
     handlePresentationButtonClick,
+    setAutoScrollDirection,
+    setAutoScrollPauseAtEnds,
+    setAutoScrollSpeed,
   ]);
 
   const { getExtraDataForClick } = useClickBehaviorData({

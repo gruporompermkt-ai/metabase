@@ -4,10 +4,10 @@ export type TableAutoScrollSpeed = "slow" | "normal" | "fast" | "very-fast";
 export type TableAutoScrollDirection = "bounce" | "down";
 
 export const AUTO_SCROLL_SPEEDS: Record<TableAutoScrollSpeed, number> = {
-  slow: 20,
-  normal: 40,
-  fast: 70,
-  "very-fast": 110,
+  slow: 8,
+  normal: 16,
+  fast: 28,
+  "very-fast": 45,
 };
 
 const SCROLL_TOLERANCE = 1;
@@ -32,7 +32,7 @@ export function useTableAutoScroll({
   const [isActive, setIsActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isScrollable, setIsScrollable] = useState(false);
-  const [speed, setSpeed] = useState<TableAutoScrollSpeed>("normal");
+  const [speed, setSpeed] = useState<TableAutoScrollSpeed>("slow");
   const [direction, setDirection] =
     useState<TableAutoScrollDirection>("bounce");
   const [pauseAtEnds, setPauseAtEnds] = useState(3000);
