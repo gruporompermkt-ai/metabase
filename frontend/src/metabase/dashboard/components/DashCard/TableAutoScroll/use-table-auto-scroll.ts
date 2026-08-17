@@ -152,6 +152,9 @@ export function useTableAutoScroll({
     let lastTimestamp: number | null = null;
     let pauseUntil = 0;
     let shouldResetAfterPause = false;
+    // Some scroll containers round `scrollTop` to whole pixels. Keep the
+    // fractional position ourselves so slow speeds still make progress.
+    let currentScrollTop = scrollContainer.scrollTop;
 
     const animate = (timestamp: number) => {
       const maxScrollTop = Math.max(
@@ -177,6 +180,7 @@ export function useTableAutoScroll({
 
       if (shouldResetAfterPause) {
         scrollContainer.scrollTop = 0;
+        currentScrollTop = 0;
         scrollDirectionRef.current = 1;
         shouldResetAfterPause = false;
         lastTimestamp = timestamp;
@@ -197,13 +201,14 @@ export function useTableAutoScroll({
       lastTimestamp = timestamp;
 
       const nextScrollTop =
-        scrollContainer.scrollTop +
+        currentScrollTop +
         scrollDirectionRef.current *
           AUTO_SCROLL_SPEEDS[speed] *
           (frameDuration / 1000);
 
       if (scrollDirectionRef.current === 1 && nextScrollTop >= maxScrollTop) {
         scrollContainer.scrollTop = maxScrollTop;
+        currentScrollTop = maxScrollTop;
         pauseUntil = timestamp + pauseAtEnds;
         if (direction === "bounce") {
           scrollDirectionRef.current = -1;
@@ -212,9 +217,11 @@ export function useTableAutoScroll({
         }
       } else if (scrollDirectionRef.current === -1 && nextScrollTop <= 0) {
         scrollContainer.scrollTop = 0;
+        currentScrollTop = 0;
         scrollDirectionRef.current = 1;
         pauseUntil = timestamp + pauseAtEnds;
       } else {
+        currentScrollTop = nextScrollTop;
         scrollContainer.scrollTop = nextScrollTop;
       }
 
