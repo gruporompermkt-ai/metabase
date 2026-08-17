@@ -371,12 +371,6 @@ export function DashCardVisualization({
       sendToast({ message: t`The entire table is already visible.` });
       return;
     }
-
-    if (presentationRootRef.current?.requestFullscreen) {
-      void presentationRootRef.current.requestFullscreen().catch(() => {
-        // Auto scroll still works when the browser blocks fullscreen.
-      });
-    }
   }, [
     isAutoScrollActive,
     isTablePaginated,
