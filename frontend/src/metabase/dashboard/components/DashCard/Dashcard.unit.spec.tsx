@@ -263,6 +263,13 @@ describe("DashCard", () => {
 
     expect(presentationRoot.requestFullscreen).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("table-auto-scroll-controls")).toBeVisible();
+
+    act(() => screen.getByLabelText("Auto scroll settings").click());
+
+    expect(screen.getAllByLabelText("Speed")[0]).toBeVisible();
+    expect(screen.getAllByLabelText("Direction")[0]).toBeVisible();
+    expect(screen.getAllByLabelText("Pause at the ends")[0]).toBeVisible();
+    expect(screen.getByLabelText("Company logo URL")).toBeVisible();
   });
 
   it("should not show the presentation button for non-table cards", () => {

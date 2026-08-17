@@ -1,4 +1,5 @@
 import cx from "classnames";
+import { t } from "ttag";
 import _ from "underscore";
 
 import CS from "metabase/css/core/index.css";
@@ -10,11 +11,14 @@ import { getTabHiddenParameterSlugs } from "metabase/embedding/lib/tab-parameter
 import type { DisplayTheme } from "metabase/embedding/types";
 import { usePageTitle } from "metabase/hooks/use-page-title";
 import { FullWidthContainer } from "metabase/styled-components/layout/FullWidthContainer";
+import { ActionIcon, Group, Icon, Tooltip } from "metabase/ui";
+import { useColorScheme } from "metabase/ui/components/theme/ColorSchemeProvider";
 import { isWithinIframe } from "metabase/utils/iframe";
 
 import { EmbedFrame } from "../../components/EmbedFrame";
 
 export function PublicOrEmbeddedDashboardView() {
+  const { resolvedColorScheme, toggleColorScheme } = useColorScheme();
   const {
     setParameterValue,
     setParameterValueToDefault,
@@ -37,12 +41,25 @@ export function PublicOrEmbeddedDashboardView() {
 
   usePageTitle(dashboard?.name || "", { titleIndex: 1 });
 
+  const isDarkMode = resolvedColorScheme === "dark";
   const buttons = !isWithinIframe() ? (
-    <DashboardHeaderButtonRow
-      canResetFilters={false}
-      onResetFilters={_.noop}
-      isPublic={true}
-    />
+    <Group gap="xs" wrap="nowrap">
+      <Tooltip label={isDarkMode ? t`Light mode` : t`Dark mode`}>
+        <ActionIcon
+          aria-label={isDarkMode ? t`Light mode` : t`Dark mode`}
+          data-testid="public-dashboard-theme-toggle"
+          variant="subtle"
+          onClick={toggleColorScheme}
+        >
+          <Icon name={isDarkMode ? "sun" : "moon"} />
+        </ActionIcon>
+      </Tooltip>
+      <DashboardHeaderButtonRow
+        canResetFilters={false}
+        onResetFilters={_.noop}
+        isPublic={true}
+      />
+    </Group>
   ) : null;
 
   const dashboardHasTabs = dashboard?.tabs && dashboard.tabs.length > 1;

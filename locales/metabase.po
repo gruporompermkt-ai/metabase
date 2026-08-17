@@ -44037,3 +44037,35 @@ msgstr ""
 #: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
 msgid "Stop presentation"
 msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "System"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Monospace"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Font size"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Company logo"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Company logo URL"
+msgstr ""
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Restore appearance defaults"
+msgstr ""
+
+#: frontend/src/metabase/public/containers/PublicOrEmbeddedDashboard/PublicOrEmbeddedDashboardView.tsx
+msgid "Light mode"
+msgstr ""
+
+#: frontend/src/metabase/public/containers/PublicOrEmbeddedDashboard/PublicOrEmbeddedDashboardView.tsx
+msgid "Dark mode"
+msgstr ""

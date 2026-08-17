@@ -41217,3 +41217,35 @@ msgstr "Pausa nas extremidades"
 #: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
 msgid "Stop presentation"
 msgstr "Encerrar apresentação"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "System"
+msgstr "Sistema"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Monospace"
+msgstr "Monoespaçada"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Font size"
+msgstr "Tamanho da fonte"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Company logo"
+msgstr "Logo da empresa"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Company logo URL"
+msgstr "URL da logo da empresa"
+
+#: frontend/src/metabase/dashboard/components/DashCard/TableAutoScroll/TableAutoScrollControls.tsx
+msgid "Restore appearance defaults"
+msgstr "Restaurar aparência padrão"
+
+#: frontend/src/metabase/public/containers/PublicOrEmbeddedDashboard/PublicOrEmbeddedDashboardView.tsx
+msgid "Light mode"
+msgstr "Modo claro"
+
+#: frontend/src/metabase/public/containers/PublicOrEmbeddedDashboard/PublicOrEmbeddedDashboardView.tsx
+msgid "Dark mode"
+msgstr "Modo escuro"

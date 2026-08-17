@@ -1,3 +1,6 @@
+import userEvent from "@testing-library/user-event";
+import fetchMock from "fetch-mock";
+
 import { setupLastDownloadFormatEndpoints } from "__support__/server-mocks";
 import { screen, waitForLoaderToBeRemoved } from "__support__/ui";
 
@@ -36,6 +39,16 @@ describe("PublicOrEmbeddedDashboardPage", () => {
 
     expect(screen.getByTestId("embed-frame-header")).toBeInTheDocument();
     expect(screen.queryByText("Tab 1")).not.toBeInTheDocument();
+  });
+
+  it("should toggle between light and dark mode", async () => {
+    fetchMock.put("path:/api/embed/setting/color-scheme", 204);
+    await setupCommon();
+
+    const themeToggle = screen.getByTestId("public-dashboard-theme-toggle");
+    await userEvent.click(themeToggle);
+
+    expect(screen.getByLabelText("Light mode")).toBeVisible();
   });
 
   it("should select the tab from the url", async () => {
