@@ -4,6 +4,8 @@
 *.iml
 *.jar
 *.log
+# Ambiente local de homologação: pode conter configurações e credenciais locais.
+/homologacao/
 *.po~
 *.sqlite
 *.trace.db
