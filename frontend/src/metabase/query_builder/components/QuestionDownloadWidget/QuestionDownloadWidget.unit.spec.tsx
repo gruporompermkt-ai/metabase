@@ -104,7 +104,7 @@ describe("QuestionDownloadWidget", () => {
     });
   });
 
-  it.each(["csv", "json", "xlsx"])(
+  it.each(["csv", "json", "xlsx", "pdf"])(
     "should trigger unformatted download for %s format",
     async (format) => {
       const { onDownload } = setup();
@@ -129,7 +129,7 @@ describe("QuestionDownloadWidget", () => {
     },
   );
 
-  it.each(["csv", "json", "xlsx"])(
+  it.each(["csv", "json", "xlsx", "pdf"])(
     "should trigger formatted download for %s format",
     async (format) => {
       const { onDownload } = setup();

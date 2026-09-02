@@ -19,7 +19,7 @@ export type DownloadResultsClickedEvent = ValidateEvent<{
     | "static-embed"
     | "interactive-iframe-embed"
     | "sdk-embed";
-  export_type: "csv" | "xlsx" | "json" | "png";
+  export_type: "csv" | "xlsx" | "json" | "pdf" | "png";
 }>;
 
 export type DownloadsEvent = DownloadResultsClickedEvent;

@@ -58,9 +58,9 @@
    :some])
 
 (def export-formats
-  "Set of valid streaming response formats. Currently, `:json`, `:csv`, `:xlsx`, and `:api` (normal JSON API results
+  "Set of valid streaming response formats. Currently, `:json`, `:csv`, `:xlsx`, `:pdf`, and `:api` (normal JSON API results
   with extra metadata)."
-  #{:api :csv :json :xlsx})
+  #{:api :csv :json :pdf :xlsx})
 
 (def export-formats-regex
   "Regex for `export-formats` for use in API routes."
