@@ -23,6 +23,9 @@ ENV PATH="/root/.local/bin:$PATH"
 
 COPY . .
 
+# Windows checkouts may copy shell scripts with CRLF line endings.
+RUN find . -type f -name '*.sh' -exec sed -i 's/\r$//' {} +
+
 # version is pulled from git, but git doesn't trust the directory due to different owners
 RUN git config --global --add safe.directory /home/node
 
@@ -61,6 +64,7 @@ RUN apk add -U bash fontconfig curl font-noto font-noto-arabic font-noto-hebrew 
 # add Metabase script and uberjar
 COPY --from=builder /home/node/target/uberjar/metabase.jar /app/
 COPY bin/docker/run_metabase.sh /app/
+RUN sed -i 's/\r$//' /app/run_metabase.sh
 
 # expose our default runtime port
 EXPOSE 3000

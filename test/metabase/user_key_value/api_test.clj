@@ -59,6 +59,18 @@
                                                                {:value {:key2 123}})))
       (is (= {:key1 "default" :key2 123} (mt/user-http-request :rasta :get 200 "/user-key-value/namespace/meow/key/meow"))))))
 
+(deftest pdf-download-format-preference-test
+  (mt/with-model-cleanup [:model/UserKeyValue]
+    (let [preference {:last_download_format "pdf"
+                      :last_table_download_format "pdf"}]
+      (is (= preference
+             (mt/user-http-request :rasta :put 200
+                                   "/user-key-value/namespace/last_download_format/key/download_format_preference"
+                                   {:value preference})))
+      (is (= preference
+             (mt/user-http-request :rasta :get 200
+                                   "/user-key-value/namespace/last_download_format/key/download_format_preference"))))))
+
 (deftest deletion-test
   (mt/with-model-cleanup [:model/UserKeyValue]
     (testing "Deletion works"
