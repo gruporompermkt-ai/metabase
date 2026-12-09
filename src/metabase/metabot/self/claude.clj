@@ -292,15 +292,21 @@
 (def ^:private supported-models
   "Anthropic chat models offered in the Metabot model picker, as a map of model id -> display name.
   `list-models` returns the intersection of this map with the account's `/v1/models` catalog."
-  {"claude-fable-5"             "Claude Fable 5"
+  {"claude-fable-5-2"           "Claude Fable 5.2"
+   "claude-fable-5-1"           "Claude Fable 5.1"
+   "claude-fable-5"             "Claude Fable 5"
+   "claude-opus-5-5"            "Claude Opus 5.5"
+   "claude-opus-5"              "Claude Opus 5"
    "claude-opus-4-8"            "Claude Opus 4.8"
    "claude-opus-4-7"            "Claude Opus 4.7"
    "claude-opus-4-6"            "Claude Opus 4.6"
    "claude-opus-4-5-20251101"   "Claude Opus 4.5"
    "claude-opus-4-1-20250805"   "Claude Opus 4.1"
+   "claude-sonnet-5-5"          "Claude Sonnet 5.5"
    "claude-sonnet-5"            "Claude Sonnet 5"
    "claude-sonnet-4-6"          "Claude Sonnet 4.6"
    "claude-sonnet-4-5-20250929" "Claude Sonnet 4.5"
+   "claude-haiku-5-5"           "Claude Haiku 5.5"
    "claude-haiku-4-5-20251001"  "Claude Haiku 4.5"})
 
 (defn- supported-model?
@@ -337,27 +343,49 @@
                  (mapv (fn [{:keys [id display_name]}]
                          {:id id :display_name (or display_name (supported-models id))})))}))
 
+(defn- claude-model-version
+  "`[family major minor]` for a Claude opus/sonnet/haiku/fable/mythos model id, or nil.
+  Strips an optional vendor prefix (e.g. Bedrock's `anthropic.`). The minor version is one or two digits,
+  so a date suffix doesn't read as one: `claude-opus-5-20261005` is 5.0."
+  [model]
+  (when-let [[_ family major minor] (re-find #"^claude-(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2})(?!\d))?"
+                                             (str/replace-first (str model) #"^anthropic\." ""))]
+    [family (parse-long major) (or (some-> minor parse-long) 0)]))
+
 (defn- model-supports-temperature?
   "Whether `model` accepts an explicit `temperature` parameter.
 
-  Sampling parameters (`temperature`, `top_p`, `top_k`) were removed starting with Claude Opus 4.7 and Sonnet 5.
-  Strips an optional vendor prefix (e.g. Bedrock's `anthropic.`) before checking."
+  Sampling parameters (`temperature`, `top_p`, `top_k`) were removed starting with Claude Opus 4.7, Sonnet 5,
+  Haiku 5 and every Fable/Mythos model."
   [model]
-  (let [model (str/replace-first (str model) #"^anthropic\." "")]
-    (not (or (str/starts-with? model "claude-fable")
-             (when-let [[_ family major minor] (re-find #"^claude-(opus|sonnet)-(\d+)(?:-(\d+))?" model)]
-               (let [major (parse-long major)
-                     minor (or (some-> minor parse-long) 0)]
-                 (case family
-                   "opus"   (or (> major 4)
-                                (and (= major 4) (>= minor 7)))
-                   "sonnet" (>= major 5))))))))
+  (not (when-let [[family major minor] (claude-model-version model)]
+         (case family
+           ("fable" "mythos") true
+           "opus"             (or (> major 4) (and (= major 4) (>= minor 7)))
+           ("sonnet" "haiku") (>= major 5)))))
+
+(def ^:private first-version-rejecting-forced-tool-choice
+  "The first `[major minor]` of each Claude family that rejects a forced `tool_choice` (`any` or a named tool).
+  A family missing here accepts one in every version (Haiku 4.5 and 5.5 do)."
+  {"opus"   [5 5]
+   "sonnet" [5 5]
+   "fable"  [5 1]
+   "mythos" [5 1]})
+
+(defn- model-supports-forced-tool-choice?
+  "Whether `model` accepts a forced `tool_choice`. True for an id that isn't a recognizable Claude version."
+  [model]
+  (let [[family major minor] (claude-model-version model)
+        first-rejecting      (get first-version-rejecting-forced-tool-choice family)]
+    (or (nil? first-rejecting)
+        (neg? (compare [major minor] first-rejecting)))))
 
 (mu/defn claude-request-body
   "Build the Anthropic Messages API request body for an LLM request."
   [{:keys [model system input tools schema tool_choice temperature max-tokens]
     :or   {model "claude-haiku-4-5"}} :- core/LLMRequestOpts]
-  (let [messages  (parts->claude-messages input)
+  (let [forced?   (model-supports-forced-tool-choice? model)
+        messages  (parts->claude-messages input)
         all-tools (when (seq tools) (mapv tool->claude tools))
         all-tools (if (and all-tools (not schema))
                     (add-tools-cache-breakpoint all-tools)
@@ -369,8 +397,10 @@
              :messages      messages}
       system            (assoc :system (system->cached-content-blocks system))
       all-tools         (assoc :tools all-tools)
-      schema            (assoc :tool_choice {:type "tool"
-                                             :name "structured_output"}
+      schema            (assoc :tool_choice (if forced?
+                                              {:type "tool"
+                                               :name "structured_output"}
+                                              {:type "auto"})
                                :tools [{:name         "structured_output"
                                         :description  "Output structured data"
                                         :input_schema schema}])
@@ -378,7 +408,7 @@
       (and all-tools tool_choice)
       (assoc :tool_choice (case (name tool_choice)
                             "auto"     {:type "auto"}
-                            "required" {:type "any"}))
+                            "required" (if forced? {:type "any"} {:type "auto"})))
 
       (and temperature (model-supports-temperature? model))
       (assoc :temperature temperature))))
