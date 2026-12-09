@@ -332,16 +332,20 @@
 (def ^:private supported-models
   "Anthropic chat models offered in the Metabot model picker, keyed by model id.
   `list-models` returns the intersection of this map with the account's `/v1/models` catalog."
-  {"claude-fable-5"             {:display-name "Claude Fable 5"    :max-tokens 128000}
+  {"claude-fable-5-1"           {:display-name "Claude Fable 5.1"  :max-tokens 128000}
+   "claude-fable-5"             {:display-name "Claude Fable 5"    :max-tokens 128000}
+   "claude-opus-5-5"            {:display-name "Claude Opus 5.5"   :max-tokens 128000}
    "claude-opus-5"              {:display-name "Claude Opus 5"     :max-tokens 128000}
    "claude-opus-4-8"            {:display-name "Claude Opus 4.8"   :max-tokens 128000}
    "claude-opus-4-7"            {:display-name "Claude Opus 4.7"   :max-tokens 128000}
    "claude-opus-4-6"            {:display-name "Claude Opus 4.6"   :max-tokens 128000}
    "claude-opus-4-5-20251101"   {:display-name "Claude Opus 4.5"   :max-tokens  64000}
    "claude-opus-4-1-20250805"   {:display-name "Claude Opus 4.1"   :max-tokens  32000}
+   "claude-sonnet-5-5"          {:display-name "Claude Sonnet 5.5" :max-tokens 128000}
    "claude-sonnet-5"            {:display-name "Claude Sonnet 5"   :max-tokens 128000}
    "claude-sonnet-4-6"          {:display-name "Claude Sonnet 4.6" :max-tokens 128000}
    "claude-sonnet-4-5-20250929" {:display-name "Claude Sonnet 4.5" :max-tokens  64000}
+   "claude-haiku-5-5"           {:display-name "Claude Haiku 5.5"  :max-tokens 128000}
    "claude-haiku-4-5-20251001"  {:display-name "Claude Haiku 4.5"  :max-tokens  64000}})
 
 (def ^:private default-max-tokens
@@ -393,21 +397,21 @@
   (get-in supported-models [(strip-vendor-prefix model) :max-tokens]))
 
 (defn- claude-model-version
-  "`[family major minor]` for a Claude opus/sonnet model id, or nil."
+  "`[family major minor]` for a Claude opus/sonnet/haiku model id, or nil."
   [model]
-  (when-let [[_ family major minor] (re-find #"^claude-(opus|sonnet)-(\d+)(?:-(\d+))?"
+  (when-let [[_ family major minor] (re-find #"^claude-(opus|sonnet|haiku)-(\d+)(?:-(\d+))?"
                                              (strip-vendor-prefix model))]
     [family (parse-long major) (or (some-> minor parse-long) 0)]))
 
 (defn- model-current-gen?
-  "Current-generation Claude (Fable, Opus >=4.7, Sonnet >=5): no sampling params;
+  "Current-generation Claude (Fable, Opus >=4.7, Sonnet >=5, Haiku >=5): no sampling params;
   thinking streams via `display: summarized`."
   [model]
   (or (str/starts-with? (strip-vendor-prefix model) "claude-fable")
       (when-let [[family major minor] (claude-model-version model)]
         (case family
           "opus"   (or (> major 4) (and (= major 4) (>= minor 7)))
-          "sonnet" (>= major 5)))))
+          ("sonnet" "haiku") (>= major 5)))))
 
 (defn- model-supports-temperature?
   "Whether `model` accepts an explicit `temperature` parameter. Sampling params
