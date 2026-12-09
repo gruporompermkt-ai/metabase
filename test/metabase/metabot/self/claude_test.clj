@@ -534,3 +534,17 @@
       (is (not (contains? (request-body "claude-opus-4-8") :temperature)))
       (is (not (contains? (request-body "claude-sonnet-5") :temperature)))
       (is (not (contains? (request-body "anthropic.claude-opus-4-8") :temperature))))))
+
+(deftest ^:parallel claude-5-5-model-rules-test
+  (testing "the version is read from the id; a date suffix is not a minor version"
+    (is (= ["haiku" 5 5] (#'claude/claude-model-version "claude-haiku-5-5")))
+    (is (= ["opus" 5 0] (#'claude/claude-model-version "claude-opus-5-20261005")))
+    (is (= ["haiku" 4 5] (#'claude/claude-model-version "claude-haiku-4-5-20251001"))))
+  (testing "Haiku 5.5 rejects temperature but still accepts a forced tool_choice"
+    (is (false? (#'claude/model-supports-temperature? "claude-haiku-5-5")))
+    (is (true? (#'claude/model-supports-forced-tool-choice? "claude-haiku-5-5"))))
+  (testing "Sonnet/Opus 5.5 reject a forced tool_choice, so structured output and \"required\" fall back to auto"
+    (let [schema-body #(claude/claude-request-body {:model % :input [] :schema {:type "object"}})]
+      (is (= {:type "auto"} (:tool_choice (schema-body "claude-sonnet-5-5"))))
+      (is (= {:type "auto"} (:tool_choice (schema-body "claude-opus-5-5"))))
+      (is (= {:type "tool" :name "structured_output"} (:tool_choice (schema-body "claude-sonnet-5")))))))
