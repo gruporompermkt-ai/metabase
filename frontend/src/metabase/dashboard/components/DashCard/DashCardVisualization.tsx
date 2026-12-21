@@ -6,8 +6,8 @@ import { t } from "ttag";
 import _ from "underscore";
 
 import { getActionDisplayType, isActionDashCard } from "metabase/actions/utils";
-import { getMetricSeriesWithDefaultDisplay } from "metabase/common/utils/card";
 import { useToast } from "metabase/common/hooks/use-toast";
+import { getMetricSeriesWithDefaultDisplay } from "metabase/common/utils/card";
 import { PLUGIN_CONTENT_TRANSLATION } from "metabase/content-translation/plugins";
 import CS from "metabase/css/core/index.css";
 import { setParameterValuesFromQueryParams } from "metabase/dashboard/actions/parameters";
@@ -437,7 +437,6 @@ export function DashCardVisualization({
     }
   }, [stopAutoScroll]);
 
-
   const handleOnUpdateVisualizationSettings = useCallback(
     (settings: VisualizationSettings) => {
       onUpdateVisualizationSettings(dashcard.id, settings);
@@ -789,64 +788,64 @@ export function DashCardVisualization({
           isActive={isAutoScrollActive}
           registerScrollContainer={registerScrollContainer}
         >
-        <Visualization
-          className={cx(S.Visualization, CS.flexFull, {
-            [CS.overflowAuto]: visualizationOverlay,
-            [CS.overflowHidden]: !visualizationOverlay && !isActionButton,
-          })}
-          dashboard={dashboard ?? undefined}
-          dashcard={dashcard}
-          rawSeries={series}
-          visualizerRawSeries={
-            isVisualizerDashboardCard(dashcard) &&
-            isDashCardDataSeries(rawSeries)
-              ? rawSeries
-              : undefined
-          }
-          mode={clickActionMode ?? dashboardClickActionMode}
-          getHref={getHref}
-          getCardHref={getNextCardHref}
-          gridSize={gridSize}
-          totalNumGridCols={totalNumGridCols}
-          headerIcon={headerIcon}
-          expectedDuration={expectedDuration}
-          error={error?.message}
-          errorIcon={error?.icon}
-          showTitle={cardTitled}
-          canToggleSeriesVisibility={!isEditing}
-          isAction={isAction}
-          isDashboard
-          isSlow={isSlow}
-          isFullscreen={isFullscreen}
-          isEditing={isEditing}
-          isPreviewing={isPreviewing}
-          isEditingParameter={isEditingParameter}
-          isMobile={isMobile}
-          actionButtons={actionButtons}
-          cardLevelFilters={cardLevelFilters}
-          replacementContent={visualizationOverlay}
-          getExtraDataForClick={getExtraDataForClick}
-          transformClickObject={transformClickObject}
-          onUpdateVisualizationSettings={handleOnUpdateVisualizationSettings}
-          onTogglePreviewing={onTogglePreviewing}
-          onChangeCardAndRun={
-            onChangeCardAndRun ? handleChangeCardAndRun : null
-          }
-          onChangeLocation={onChangeLocation}
-          renderLoadingView={renderLoadingView}
-          titleMenuItems={titleMenuItems}
-          errorMessageOverride={visualizerErrMsg}
-          timelineEvents={timelineEvents}
-          timelineEventsVisibility={timelineEventsVisibility}
-          selectedTimelineEventIds={selectedTimelineEventIds}
-          onOpenTimelines={onOpenTimelines}
-          onSelectTimelineEvents={onSelectTimelineEvents}
-          onDeselectTimelineEvents={onDeselectTimelineEvents}
-          onTimelineEventsShown={onTimelineEventsShown}
-          onTimelineEventsEnabledChange={handleTimelineEventsEnabledChange}
-          enableEntityNavigation={enableEntityNavigation}
-          onSameOriginNavigation={onSameOriginNavigation}
-        />
+          <Visualization
+            className={cx(S.Visualization, CS.flexFull, {
+              [CS.overflowAuto]: visualizationOverlay,
+              [CS.overflowHidden]: !visualizationOverlay && !isActionButton,
+            })}
+            dashboard={dashboard ?? undefined}
+            dashcard={dashcard}
+            rawSeries={series}
+            visualizerRawSeries={
+              isVisualizerDashboardCard(dashcard) &&
+              isDashCardDataSeries(rawSeries)
+                ? rawSeries
+                : undefined
+            }
+            mode={clickActionMode ?? dashboardClickActionMode}
+            getHref={getHref}
+            getCardHref={getNextCardHref}
+            gridSize={gridSize}
+            totalNumGridCols={totalNumGridCols}
+            headerIcon={headerIcon}
+            expectedDuration={expectedDuration}
+            error={error?.message}
+            errorIcon={error?.icon}
+            showTitle={cardTitled}
+            canToggleSeriesVisibility={!isEditing}
+            isAction={isAction}
+            isDashboard
+            isSlow={isSlow}
+            isFullscreen={isFullscreen}
+            isEditing={isEditing}
+            isPreviewing={isPreviewing}
+            isEditingParameter={isEditingParameter}
+            isMobile={isMobile}
+            actionButtons={actionButtons}
+            cardLevelFilters={cardLevelFilters}
+            replacementContent={visualizationOverlay}
+            getExtraDataForClick={getExtraDataForClick}
+            transformClickObject={transformClickObject}
+            onUpdateVisualizationSettings={handleOnUpdateVisualizationSettings}
+            onTogglePreviewing={onTogglePreviewing}
+            onChangeCardAndRun={
+              onChangeCardAndRun ? handleChangeCardAndRun : null
+            }
+            onChangeLocation={onChangeLocation}
+            renderLoadingView={renderLoadingView}
+            titleMenuItems={titleMenuItems}
+            errorMessageOverride={visualizerErrMsg}
+            timelineEvents={timelineEvents}
+            timelineEventsVisibility={timelineEventsVisibility}
+            selectedTimelineEventIds={selectedTimelineEventIds}
+            onOpenTimelines={onOpenTimelines}
+            onSelectTimelineEvents={onSelectTimelineEvents}
+            onDeselectTimelineEvents={onDeselectTimelineEvents}
+            onTimelineEventsShown={onTimelineEventsShown}
+            onTimelineEventsEnabledChange={handleTimelineEventsEnabledChange}
+            enableEntityNavigation={enableEntityNavigation}
+            onSameOriginNavigation={onSameOriginNavigation}
+          />
         </TableAutoScrollProvider>
         {isAutoScrollActive && (
           <TableAutoScrollControls

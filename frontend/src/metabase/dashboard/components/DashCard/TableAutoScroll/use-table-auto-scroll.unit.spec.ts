@@ -1,6 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 
-import { useTableAutoScroll } from "./use-table-auto-scroll";
+import {
+  AUTO_SCROLL_SPEEDS,
+  useTableAutoScroll,
+} from "./use-table-auto-scroll";
+
+// One 100 ms frame at the default ("slow") speed.
+const SLOW_FRAME_DISTANCE = AUTO_SCROLL_SPEEDS.slow / 10;
 
 function createScrollContainer({
   clientHeight,
@@ -92,7 +98,7 @@ describe("useTableAutoScroll", () => {
     runAnimationFrame(0);
     runAnimationFrame(100);
 
-    expect(container.scrollTop).toBe(4);
+    expect(container.scrollTop).toBeCloseTo(SLOW_FRAME_DISTANCE);
     expect(result.current.isActive).toBe(true);
     expect(onNoOverflow).not.toHaveBeenCalled();
   });
@@ -130,7 +136,7 @@ describe("useTableAutoScroll", () => {
     runAnimationFrame(0);
     runAnimationFrame(100);
 
-    expect(container.scrollTop).toBe(4);
+    expect(container.scrollTop).toBeCloseTo(SLOW_FRAME_DISTANCE);
     expect(global.requestAnimationFrame).toHaveBeenCalled();
   });
 
@@ -145,6 +151,7 @@ describe("useTableAutoScroll", () => {
 
     act(() => result.current.registerScrollContainer(container));
     act(() => result.current.setPauseAtEnds(0));
+    act(() => result.current.setSpeed("very-fast"));
     act(() => expect(result.current.start()).toBe(true));
     runAnimationFrame(0);
     runAnimationFrame(100);
@@ -154,7 +161,9 @@ describe("useTableAutoScroll", () => {
 
     runAnimationFrame(300);
 
-    expect(container.scrollTop).toBe(1);
+    expect(container.scrollTop).toBeCloseTo(
+      5 - AUTO_SCROLL_SPEEDS["very-fast"] / 10,
+    );
   });
 
   it("cancels the animation when paused or unmounted", () => {

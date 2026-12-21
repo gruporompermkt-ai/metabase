@@ -57,9 +57,21 @@ const loadAppearance = (): PresentationAppearance => {
   }
   try {
     const stored = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
-    return stored
-      ? { ...DEFAULT_APPEARANCE, ...JSON.parse(stored) }
-      : DEFAULT_APPEARANCE;
+    const parsed: unknown = stored ? JSON.parse(stored) : null;
+    if (parsed == null || typeof parsed !== "object") {
+      return DEFAULT_APPEARANCE;
+    }
+    const readString = (key: keyof PresentationAppearance) => {
+      const value: unknown = Reflect.get(parsed, key);
+      return typeof value === "string" ? value : DEFAULT_APPEARANCE[key];
+    };
+    return {
+      backgroundColor: readString("backgroundColor"),
+      fontFamily: readString("fontFamily"),
+      fontSize: readString("fontSize"),
+      logoUrl: readString("logoUrl"),
+      textColor: readString("textColor"),
+    };
   } catch {
     return DEFAULT_APPEARANCE;
   }
@@ -119,7 +131,7 @@ export function TableAutoScrollHeaderButton({
       <Button
         className={SAVING_DOM_IMAGE_HIDDEN_CLASS}
         data-testid="table-auto-scroll-button"
-        size="compact-xs"
+        size="compact-sm"
         variant={isActive ? "filled" : "subtle"}
         aria-label={label}
         leftSection={<Icon name={isActive && !isPaused ? "pause" : "play"} />}
@@ -206,7 +218,7 @@ interface ControlsProps {
   direction: TableAutoScrollDirection;
   isPaused: boolean;
   pauseAtEnds: number;
-  presentationRootRef: RefObject<HTMLDivElement>;
+  presentationRootRef: RefObject<HTMLDivElement | null>;
   speed: TableAutoScrollSpeed;
   onDirectionChange: (direction: TableAutoScrollDirection) => void;
   onPauseAtEndsChange: (pause: number) => void;
@@ -467,7 +479,7 @@ export function TableAutoScrollControls({
                   }
                 />
                 <Button
-                  size="compact-xs"
+                  size="compact-sm"
                   variant="subtle"
                   onClick={() => setAppearance(DEFAULT_APPEARANCE)}
                 >
@@ -494,7 +506,7 @@ export function TableAutoScrollControls({
           <Tooltip label={t`Stop presentation`}>
             <ActionIcon
               aria-label={t`Stop presentation`}
-              color="danger"
+              color="negative"
               variant="subtle"
               onClick={onStop}
             >
