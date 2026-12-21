@@ -11,7 +11,9 @@
    [metabase.util :as u]
    [metabase.util.json :as json])
   (:import
-   (java.io BufferedInputStream BufferedOutputStream ByteArrayInputStream ByteArrayOutputStream InputStream InputStreamReader)))
+   (java.io BufferedInputStream BufferedOutputStream ByteArrayInputStream ByteArrayOutputStream InputStream InputStreamReader)
+   (org.apache.pdfbox Loader)
+   (org.apache.pdfbox.text PDFTextStripper)))
 
 (set! *warn-on-reflection* true)
 
@@ -43,6 +45,12 @@
                                                 (range (int \A) (inc (int \Z))))
                                            column-names))
        rest))
+
+(defmethod parse-result* :pdf
+  [_ ^InputStream is _]
+  (with-open [doc (Loader/loadPDF (.readAllBytes is))]
+    {:pages (.getNumberOfPages doc)
+     :text  (.getText (PDFTextStripper.) doc)}))
 
 (defn parse-result
   ([export-format input-stream]

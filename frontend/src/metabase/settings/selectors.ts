@@ -67,7 +67,7 @@ export const getIsSyncedContentOfficial = (state: State): boolean =>
 
 export const getTokenFeature = (state: State, feature: TokenFeature) => {
   const tokenFeatures = getSetting(state, "token-features");
-  return tokenFeatures[feature];
+  return tokenFeatures?.[feature] ?? false;
 };
 
 type CustomIllustrationSettingKey =

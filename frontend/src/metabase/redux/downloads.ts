@@ -265,6 +265,7 @@ export const downloadDataset = createAsyncThunk(
     { dispatch },
   ) => {
     const params = getDatasetParams(opts);
+
     const promise = dispatch(
       datasetApi.endpoints.downloadDataset.initiate({
         method: params.method,

@@ -305,8 +305,13 @@ export function openSaveDialog(fileName: string, fileContent: Blob): void {
   document.body.appendChild(link);
   link.click();
 
-  URL.revokeObjectURL(url);
-  link.remove();
+  // Starting a blob download is asynchronous in some browsers and embedded
+  // webviews. Revoking the URL in the same task can invalidate it before the
+  // download manager has consumed it.
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url);
+    link.remove();
+  }, 60_000);
 }
 
 // Double rAF is needed here to ensure we actually paint the next frame.

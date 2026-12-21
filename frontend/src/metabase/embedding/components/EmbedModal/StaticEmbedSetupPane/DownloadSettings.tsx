@@ -37,7 +37,7 @@ export const DashboardDownloadSettings = ({
         />
 
         <Switch
-          label={t`Results (csv, xlsx, json, png)`}
+          label={t`Results (csv, xlsx, json, pdf, png)`}
           labelPosition="left"
           variant="stretch"
           checked={results}
@@ -63,7 +63,7 @@ export const QuestionDownloadSettings = ({
 
   return (
     <Switch
-      label={t`Download (csv, xlsx, json, png)`}
+      label={t`Download (csv, xlsx, json, pdf, png)`}
       labelPosition="left"
       variant="stretch"
       checked={displayOptions.downloads.results}
