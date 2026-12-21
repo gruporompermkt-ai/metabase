@@ -1,0 +1,39 @@
+.presentationRoot {
+  position: relative;
+  min-height: 0;
+}
+
+.presentationRoot:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  padding: 0.75rem;
+  background-color: var(--mb-color-background-page);
+}
+
+.controls {
+  position: absolute;
+  z-index: 10;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--mb-color-border);
+  background-color: var(--mb-color-background-primary);
+  color: var(--mb-color-text-primary);
+  white-space: nowrap;
+}
+
+.settings {
+  width: 22rem;
+  max-height: min(42rem, calc(100vh - 7rem));
+  overflow-y: auto;
+}
+
+.logo {
+  position: absolute;
+  z-index: 9;
+  top: 1.25rem;
+  right: 1.25rem;
+  max-width: min(18rem, 30vw);
+  max-height: 5rem;
+  object-fit: contain;
+}

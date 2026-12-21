@@ -1,0 +1,42 @@
+#! /usr/bin/env bash
+
+# Fox Boy: append the entries of our own catalogs (<fox-directory>/<locale>.po) to the
+# downloaded catalogs in <catalog-directory>. An entry whose msgid the catalog already has
+# is skipped, so upstream translations win and the .po file never has a duplicate msgid.
+#
+# Usage: merge-fox-translations <catalog-directory> <fox-directory>
+
+set -euo pipefail
+
+catalog_directory="$1"
+fox_directory="$2"
+
+for fox_po in "$fox_directory"/*.po; do
+  target="$catalog_directory/$(basename "$fox_po")"
+  if [ ! -f "$target" ]; then
+    echo "merge-fox-translations: $target not found, skipping" >&2
+    continue
+  fi
+  # Entries are separated by blank lines; the first entry (msgid "") is the header.
+  awk -v target="$target" '
+    BEGIN {
+      while ((getline line < target) > 0) {
+        if (line ~ /^msgid "/) { existing[line] = 1 }
+      }
+      RS = ""; ORS = "\n\n"
+    }
+    {
+      if (match($0, /(^|\n)msgid "[^\n]*/)) {
+        id = substr($0, RSTART, RLENGTH); sub(/^\n/, "", id)
+        if (id == "msgid \"\"" || (id in existing)) next
+        existing[id] = 1
+        print
+      }
+    }
+  ' "$fox_po" > "$target.fox"
+  if [ -s "$target.fox" ]; then
+    printf '\n' >> "$target"
+    cat "$target.fox" >> "$target"
+  fi
+  rm -f "$target.fox"
+done

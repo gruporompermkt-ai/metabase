@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- FIXME: any-typed values */
+import { useMergedRef } from "@mantine/hooks";
 import cx from "classnames";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { t } from "ttag";
 import _ from "underscore";
 
 import { getActionDisplayType, isActionDashCard } from "metabase/actions/utils";
 import { getMetricSeriesWithDefaultDisplay } from "metabase/common/utils/card";
+import { useToast } from "metabase/common/hooks/use-toast";
 import { PLUGIN_CONTENT_TRANSLATION } from "metabase/content-translation/plugins";
 import CS from "metabase/css/core/index.css";
 import { setParameterValuesFromQueryParams } from "metabase/dashboard/actions/parameters";
@@ -36,6 +38,7 @@ import { Flex, Group, type IconProps, Title } from "metabase/ui";
 import { parseSearchQuery } from "metabase/utils/browser";
 import { isVirtualDashCard } from "metabase/utils/dashboard";
 import { measureTextWidth } from "metabase/utils/measure-text";
+import { TableAutoScrollProvider } from "metabase/visualizations/components/TableInteractive/TableAutoScrollContext";
 import Visualization from "metabase/visualizations/components/Visualization";
 import { DashCardLoadingView } from "metabase/visualizations/components/Visualization/LoadingView/DashCardLoadingView";
 import type { LoadingViewProps } from "metabase/visualizations/components/Visualization/LoadingView/LoadingView";
@@ -96,6 +99,13 @@ import { DashCardMenu } from "./DashCardMenu/DashCardMenu";
 import { DashCardParameterMapper } from "./DashCardParameterMapper/DashCardParameterMapper";
 import { DashCardSeriesMenuItem } from "./DashCardSeriesMenuItem";
 import S from "./DashCardVisualization.module.css";
+import {
+  TableAutoScrollControls,
+  TableAutoScrollHeaderButton,
+  TableAutoScrollHeaderSettings,
+  useTableAutoScroll,
+} from "./TableAutoScroll";
+import AutoScrollS from "./TableAutoScroll/TableAutoScrollControls.module.css";
 import { getDashcardTokenId, getDashcardUuid } from "./dashcard-ids";
 import type {
   DashCardGetCardHref,
@@ -213,6 +223,8 @@ export function DashCardVisualization({
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [sendToast] = useToast();
+  const presentationRootRef = useRef<HTMLDivElement>(null);
 
   const onSameOriginNavigation = useCallback(
     (location: Partial<Path>) => {
@@ -363,6 +375,68 @@ export function DashCardVisualization({
   const series = PLUGIN_CONTENT_TRANSLATION.useTranslateSeries<
     DashCardSeriesItem | VisualizerSeriesItem
   >(untranslatedSeries);
+
+  const autoScrollResetKey = `${dashcard.id}:${series[0]?.started_at ?? ""}:${series[0]?.data?.rows.length ?? 0}`;
+  const handleNoAutoScrollOverflow = useCallback(() => {
+    sendToast({ message: t`The entire table is already visible.` });
+    if (document.fullscreenElement === presentationRootRef.current) {
+      void document.exitFullscreen();
+    }
+  }, [sendToast]);
+  const {
+    direction: autoScrollDirection,
+    isActive: isAutoScrollActive,
+    isPaused: isAutoScrollPaused,
+    pauseAtEnds: autoScrollPauseAtEnds,
+    registerScrollContainer,
+    setDirection: setAutoScrollDirection,
+    setPauseAtEnds: setAutoScrollPauseAtEnds,
+    setSpeed: setAutoScrollSpeed,
+    speed: autoScrollSpeed,
+    start: startAutoScroll,
+    stop: stopAutoScroll,
+    togglePaused: toggleAutoScrollPaused,
+  } = useTableAutoScroll({
+    onNoOverflow: handleNoAutoScrollOverflow,
+    resetKey: autoScrollResetKey,
+  });
+  const isTableAutoScrollAvailable =
+    !isEditing && question != null && series[0]?.card.display === "table";
+  const isTablePaginated = Boolean(
+    series[0]?.card.visualization_settings?.["table.pagination"],
+  );
+
+  useEffect(() => {
+    if (!isTableAutoScrollAvailable && isAutoScrollActive) {
+      stopAutoScroll();
+    }
+  }, [isAutoScrollActive, isTableAutoScrollAvailable, stopAutoScroll]);
+
+  const handlePresentationButtonClick = useCallback(() => {
+    if (isAutoScrollActive) {
+      toggleAutoScrollPaused();
+      return;
+    }
+
+    if (!startAutoScroll({ allowWithoutOverflow: isTablePaginated })) {
+      sendToast({ message: t`The entire table is already visible.` });
+      return;
+    }
+  }, [
+    isAutoScrollActive,
+    isTablePaginated,
+    sendToast,
+    startAutoScroll,
+    toggleAutoScrollPaused,
+  ]);
+
+  const handleStopPresentation = useCallback(() => {
+    stopAutoScroll();
+    if (document.fullscreenElement === presentationRootRef.current) {
+      void document.exitFullscreen();
+    }
+  }, [stopAutoScroll]);
+
 
   const handleOnUpdateVisualizationSettings = useCallback(
     (settings: VisualizationSettings) => {
@@ -573,12 +647,31 @@ export function DashCardVisualization({
     const showInlineParams =
       inlineParameters.length > 0 && hasViewAccess && !isScalarCard;
 
-    if (!showMenu && !showInlineParams) {
+    if (!showMenu && !showInlineParams && !isTableAutoScrollAvailable) {
       return null;
     }
 
     return (
       <Group>
+        {isTableAutoScrollAvailable && (
+          <Group gap="xs" wrap="nowrap">
+            <TableAutoScrollHeaderButton
+              isActive={isAutoScrollActive}
+              isPaused={isAutoScrollPaused}
+              onClick={handlePresentationButtonClick}
+            />
+            {!isAutoScrollActive && (
+              <TableAutoScrollHeaderSettings
+                direction={autoScrollDirection}
+                pauseAtEnds={autoScrollPauseAtEnds}
+                speed={autoScrollSpeed}
+                onDirectionChange={setAutoScrollDirection}
+                onPauseAtEndsChange={setAutoScrollPauseAtEnds}
+                onSpeedChange={setAutoScrollSpeed}
+              />
+            )}
+          </Group>
+        )}
         {showInlineParams && (
           <CollapsibleDashboardParameterList
             className={S.InlineParametersList}
@@ -607,11 +700,17 @@ export function DashCardVisualization({
     );
   }, [
     cardTitle,
+    isAutoScrollActive,
+    isAutoScrollPaused,
+    autoScrollDirection,
+    autoScrollPauseAtEnds,
+    autoScrollSpeed,
     dashboard,
     dashcard,
     dashcardMenu,
     datasets,
     isEditing,
+    isTableAutoScrollAvailable,
     withTimelineEvents,
     inlineParameters,
     onChangeCardAndRun,
@@ -623,6 +722,10 @@ export function DashCardVisualization({
     parameterListRef,
     isScalarCard,
     hasViewAccess,
+    handlePresentationButtonClick,
+    setAutoScrollDirection,
+    setAutoScrollPauseAtEnds,
+    setAutoScrollSpeed,
   ]);
 
   const cardLevelFilters = useMemo(() => {
@@ -665,14 +768,27 @@ export function DashCardVisualization({
       dashcard.action,
     ) === "button";
 
+  const mergedContainerRef = useMergedRef(containerRef, presentationRootRef);
+
   return (
     <div
-      className={cx(S.VisualizationContainer, CS.flexFull, CS.fullHeight, {
-        [CS.pointerEventsNone]: isEditingDashboardLayout,
-      })}
-      ref={containerRef}
+      data-testid="table-auto-scroll-presentation-root"
+      className={cx(
+        S.VisualizationContainer,
+        AutoScrollS.presentationRoot,
+        CS.flexFull,
+        CS.fullHeight,
+        {
+          [CS.pointerEventsNone]: isEditingDashboardLayout,
+        },
+      )}
+      ref={mergedContainerRef}
     >
       <EmbeddingEntityContextProvider uuid={uuid ?? null} token={token ?? null}>
+        <TableAutoScrollProvider
+          isActive={isAutoScrollActive}
+          registerScrollContainer={registerScrollContainer}
+        >
         <Visualization
           className={cx(S.Visualization, CS.flexFull, {
             [CS.overflowAuto]: visualizationOverlay,
@@ -731,6 +847,21 @@ export function DashCardVisualization({
           enableEntityNavigation={enableEntityNavigation}
           onSameOriginNavigation={onSameOriginNavigation}
         />
+        </TableAutoScrollProvider>
+        {isAutoScrollActive && (
+          <TableAutoScrollControls
+            direction={autoScrollDirection}
+            isPaused={isAutoScrollPaused}
+            pauseAtEnds={autoScrollPauseAtEnds}
+            presentationRootRef={presentationRootRef}
+            speed={autoScrollSpeed}
+            onDirectionChange={setAutoScrollDirection}
+            onPauseAtEndsChange={setAutoScrollPauseAtEnds}
+            onSpeedChange={setAutoScrollSpeed}
+            onStop={handleStopPresentation}
+            onTogglePaused={toggleAutoScrollPaused}
+          />
+        )}
       </EmbeddingEntityContextProvider>
     </div>
   );

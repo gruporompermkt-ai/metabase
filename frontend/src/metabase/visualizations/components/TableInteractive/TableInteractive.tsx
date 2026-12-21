@@ -78,6 +78,7 @@ import {
 } from "../../visualizations/Table/get-highlighted-table-cells";
 
 import { withMantineTheme } from "./MantineTheme";
+import { useTableAutoScrollContext } from "./TableAutoScrollContext";
 import S from "./TableInteractive.module.css";
 import { TableInteractiveContextProvider } from "./TableInteractiveContext";
 import {
@@ -205,6 +206,8 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
   const tableTheme = theme?.other?.table;
   const isClientSideSortingEnabled = isDashboard;
   const isDashcardViewTable = isDashboard && !isSettings;
+  const { isActive: isAutoScrollActive, registerScrollContainer } =
+    useTableAutoScrollContext();
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const tc = useTranslateContent();
@@ -729,7 +732,7 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
   }, [tableTheme.cell.textColor]);
 
   const pageSize: number | undefined = useMemo(() => {
-    if (settings["table.pagination"]) {
+    if (settings["table.pagination"] && !isAutoScrollActive) {
       const availableSpaceForRows = Math.max(
         height - (HEADER_HEIGHT + FOOTER_HEIGHT + getScrollBarSize()),
         0,
@@ -742,7 +745,7 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
       return heightBasedPageSize > 0 ? heightBasedPageSize : undefined;
     }
     return undefined;
-  }, [height, settings]);
+  }, [height, isAutoScrollActive, settings]);
 
   const minGridWidth = useMemo(() => {
     return isDashcardViewTable || isEmbeddingSdk ? width : undefined;
@@ -807,6 +810,34 @@ export const TableInteractiveInner = forwardRef(function TableInteractiveInner(
     enableSelection: true,
   });
   const { getCenterColumns, scrollTo, columnsReordering } = tableProps;
+
+  useEffect(() => {
+    if (!registerScrollContainer) {
+      return;
+    }
+
+    // DataGrid assigns its scroll ref from an effect of its own. Waiting for a
+    // frame makes sure we register the real grid instead of the initial null
+    // value (which would otherwise make auto scroll think there is no overflow).
+    let animationFrameId: number | null = null;
+    const registerGrid = () => {
+      const grid = tableProps.gridRef.current;
+      if (grid) {
+        registerScrollContainer(grid);
+      } else {
+        animationFrameId = requestAnimationFrame(registerGrid);
+      }
+    };
+
+    registerGrid();
+    return () => {
+      if (animationFrameId != null) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      registerScrollContainer(null);
+    };
+  }, [registerScrollContainer, tableProps.gridRef]);
+
   const infoPopoversDisabled = getInfoPopoversDisabled({
     clicked,
     hasMetadataPopovers,

@@ -14,6 +14,14 @@ if [ -z "${source_directory:-}" ]; then
   source_directory=$(./bin/i18n/fetch-translations)
 fi
 
+# Fox Boy: add our own strings (locales/fox/<locale>.po) to a copy of the catalogs.
+if compgen -G "locales/fox/*.po" > /dev/null; then
+  merged_directory=$(mktemp -d)
+  cp -R "$source_directory/." "$merged_directory/"
+  ./bin/i18n/merge-fox-translations "$merged_directory" locales/fox
+  source_directory="$merged_directory"
+fi
+
 source "./bin/check-clojure-cli.sh"
 check_clojure_cli
 
