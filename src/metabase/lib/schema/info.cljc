@@ -33,6 +33,7 @@
    :csv-download
    :xlsx-download
    :json-download
+   :pdf-download
    :public-action-execute
    :public-dashboard
    :public-question

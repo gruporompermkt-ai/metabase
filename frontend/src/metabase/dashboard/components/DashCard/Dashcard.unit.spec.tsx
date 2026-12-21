@@ -560,7 +560,7 @@ describe("DashCard", () => {
     expect(screen.getByTestId("table-auto-scroll-button")).toBeVisible();
   });
 
-  it("should start table auto scroll and request fullscreen", () => {
+  it("should start table auto scroll without leaving the dashboard", () => {
     setup();
     act(() => {
       jest.runAllTimers();
@@ -579,7 +579,7 @@ describe("DashCard", () => {
 
     act(() => screen.getByTestId("table-auto-scroll-button").click());
 
-    expect(presentationRoot.requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(presentationRoot.requestFullscreen).not.toHaveBeenCalled();
     expect(screen.getByTestId("table-auto-scroll-controls")).toBeVisible();
 
     act(() => screen.getByLabelText("Auto scroll settings").click());

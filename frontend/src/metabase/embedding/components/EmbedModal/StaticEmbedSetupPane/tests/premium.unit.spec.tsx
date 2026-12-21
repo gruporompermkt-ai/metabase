@@ -57,7 +57,7 @@ describe("Static Embed Setup phase - EE, with token", () => {
 
         await userEvent.click(screen.getByLabelText("Export to PDF"));
         await userEvent.click(
-          screen.getByLabelText("Results (csv, xlsx, json, png)"),
+          screen.getByLabelText("Results (csv, xlsx, json, pdf, png)"),
         );
         await copyCode("backend");
         expectCodeCopiedEvent({
@@ -71,7 +71,7 @@ describe("Static Embed Setup phase - EE, with token", () => {
         });
 
         await userEvent.click(
-          screen.getByLabelText("Results (csv, xlsx, json, png)"),
+          screen.getByLabelText("Results (csv, xlsx, json, pdf, png)"),
         );
         await userEvent.click(screen.getByRole("tab", { name: "Overview" }));
       }
@@ -122,8 +122,8 @@ describe("Static Embed Setup phase - EE, with token", () => {
       await userEvent.click(
         screen.getByLabelText(
           resourceType === "dashboard"
-            ? "Results (csv, xlsx, json, png)"
-            : "Download (csv, xlsx, json, png)",
+            ? "Results (csv, xlsx, json, pdf, png)"
+            : "Download (csv, xlsx, json, pdf, png)",
         ),
       );
       // Both options have to be off for a dashboard

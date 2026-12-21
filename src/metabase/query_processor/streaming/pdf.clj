@@ -49,10 +49,10 @@
 
 (defn- load-fonts!
   [^PDDocument doc]
-  {:regular [(load-font! doc "frontend_client/app/fonts/Lato/Lato-Regular.ttf")
+  {:regular [(load-font! doc "fonts/pdf/Lato-Regular.ttf")
              (load-font! doc "fonts/pdf/NotoSans-Regular.ttf")
              (load-font! doc "fonts/pdf/NotoEmoji-Regular.ttf")]
-   :bold    [(load-font! doc "frontend_client/app/fonts/Lato/lato-v16-latin-700.ttf")
+   :bold    [(load-font! doc "fonts/pdf/Lato-Bold.ttf")
              (load-font! doc "fonts/pdf/NotoSans-Bold.ttf")
              (load-font! doc "fonts/pdf/NotoEmoji-Regular.ttf")]})
 
