@@ -1,6 +1,9 @@
+import userEvent from "@testing-library/user-event";
+
 import { renderWithProviders, screen } from "__support__/ui";
 import * as embeddingConfig from "metabase/embedding/config";
 import { useMantineTheme } from "metabase/ui";
+import { useColorScheme } from "metabase/ui/components/theme/ColorSchemeProvider";
 
 import { AppThemeProvider } from "./AppThemeProvider";
 
@@ -18,6 +21,11 @@ function PublicHeading() {
   );
 }
 
+function ToggleColorSchemeButton() {
+  const { toggleColorScheme } = useColorScheme();
+  return <button onClick={toggleColorScheme}>Toggle</button>;
+}
+
 function setup({ href, isPublicEmbedding = true }: SetupOpts) {
   jest
     .spyOn(embeddingConfig, "isPublicEmbedding")
@@ -27,6 +35,7 @@ function setup({ href, isPublicEmbedding = true }: SetupOpts) {
   renderWithProviders(
     <AppThemeProvider>
       <PublicHeading />
+      <ToggleColorSchemeButton />
     </AppThemeProvider>,
   );
 }
@@ -40,6 +49,7 @@ function getHeading() {
 describe("AppThemeProvider", () => {
   afterEach(() => {
     jest.restoreAllMocks();
+    window.localStorage.clear();
     window.history.replaceState({}, "", "/");
   });
 
@@ -68,6 +78,35 @@ describe("AppThemeProvider", () => {
       setup({ href: "/dashboard/1#theme=dark", isPublicEmbedding: false });
 
       expect(getHeading()).not.toHaveStyle({ color: DARK_TEXT_COLOR });
+    });
+  });
+
+  describe("light/dark toggle on public links without #theme", () => {
+    const PUBLIC_DASHBOARD =
+      "/public/dashboard/00000000-0000-4000-8000-000000000000";
+
+    it("should start light", () => {
+      setup({ href: PUBLIC_DASHBOARD });
+
+      expect(getHeading()).not.toHaveStyle({ color: DARK_TEXT_COLOR });
+    });
+
+    it("should switch to dark and keep the choice in the browser", async () => {
+      setup({ href: PUBLIC_DASHBOARD });
+
+      await userEvent.click(screen.getByRole("button", { name: "Toggle" }));
+
+      expect(getHeading()).toHaveStyle({ color: DARK_TEXT_COLOR });
+      expect(
+        window.localStorage.getItem("metabase-public-color-scheme"),
+      ).toMatch(/^(dark|auto)$/);
+    });
+
+    it("should start with the choice kept in the browser", () => {
+      window.localStorage.setItem("metabase-public-color-scheme", "dark");
+      setup({ href: PUBLIC_DASHBOARD });
+
+      expect(getHeading()).toHaveStyle({ color: DARK_TEXT_COLOR });
     });
   });
 });

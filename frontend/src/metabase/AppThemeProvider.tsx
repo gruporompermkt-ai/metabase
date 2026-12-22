@@ -53,8 +53,34 @@ const getColorSchemeFromDisplayTheme = (
   return null;
 };
 
+const PUBLIC_COLOR_SCHEME_STORAGE_KEY = "metabase-public-color-scheme";
+
+// Public links have no user to save the light/dark choice for, so the
+// viewer's browser keeps it.
+const getStoredPublicColorScheme = (): ColorScheme | undefined => {
+  try {
+    const value = window.localStorage.getItem(PUBLIC_COLOR_SCHEME_STORAGE_KEY);
+    return value && isValidColorScheme(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const storePublicColorScheme = (value: ColorScheme) => {
+  try {
+    window.localStorage.setItem(PUBLIC_COLOR_SCHEME_STORAGE_KEY, value);
+  } catch {
+    // Storage can be unavailable (private mode); the choice then lasts until reload.
+  }
+};
+
 const getColorSchemeOverride = ({ hash }: Location) => {
-  return getColorSchemeFromDisplayTheme(parseHashOptions(hash).theme);
+  const { theme } = parseHashOptions(hash);
+  // A public link without #theme lets the viewer switch between light and dark.
+  if (theme === undefined && isPublicEmbedding()) {
+    return null;
+  }
+  return getColorSchemeFromDisplayTheme(theme);
 };
 
 const useColorSchemeFromHash = ({
@@ -87,7 +113,11 @@ export const AppThemeProvider = (props: AppThemeProviderProps) => {
     : schemeFromHash;
 
   const [colorSchemeFromSettings, setColorSchemeFromSettings] =
-    useState<ColorScheme>(() => getUserColorScheme() ?? "auto");
+    useState<ColorScheme>(() =>
+      isPublicEmbedding()
+        ? (getStoredPublicColorScheme() ?? "light")
+        : (getUserColorScheme() ?? "auto"),
+    );
 
   // FIXME: Not only does this use a deprecated API, it also adds a complementary
   // method to the already deprecated method to remove the listener. This is just
@@ -106,6 +136,12 @@ export const AppThemeProvider = (props: AppThemeProviderProps) => {
 
   const handleUpdateColorScheme = useCallback(
     async (value: ColorScheme) => {
+      if (isPublicEmbedding()) {
+        storePublicColorScheme(value);
+        setColorSchemeFromSettings(value);
+        return;
+      }
+
       await updateSetting({
         key: "color-scheme",
         value,
