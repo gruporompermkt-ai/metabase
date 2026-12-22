@@ -123,6 +123,12 @@ export const AppThemeProvider = (props: AppThemeProviderProps) => {
   // method to the already deprecated method to remove the listener. This is just
   // done provisionally for CI testing purposes.
   useEffect(() => {
+    // On a public link the viewer's own choice (kept in the browser) wins over
+    // the color scheme of whoever is signed in on the same browser.
+    if (isPublicEmbedding()) {
+      return;
+    }
+
     const updateSetting = (value: ColorScheme) => {
       if (value && isValidColorScheme(value)) {
         setColorSchemeFromSettings(value);

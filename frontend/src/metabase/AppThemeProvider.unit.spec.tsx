@@ -1,9 +1,10 @@
 import userEvent from "@testing-library/user-event";
 
-import { renderWithProviders, screen } from "__support__/ui";
+import { act, renderWithProviders, screen } from "__support__/ui";
 import * as embeddingConfig from "metabase/embedding/config";
 import { useMantineTheme } from "metabase/ui";
 import { useColorScheme } from "metabase/ui/components/theme/ColorSchemeProvider";
+import MetabaseSettings from "metabase/utils/settings";
 
 import { AppThemeProvider } from "./AppThemeProvider";
 
@@ -100,6 +101,20 @@ describe("AppThemeProvider", () => {
       expect(
         window.localStorage.getItem("metabase-public-color-scheme"),
       ).toMatch(/^(dark|auto)$/);
+    });
+
+    it("should ignore the color scheme of a user signed in on the same browser", () => {
+      jest.useFakeTimers();
+      window.localStorage.setItem("metabase-public-color-scheme", "light");
+      setup({ href: PUBLIC_DASHBOARD });
+
+      act(() => {
+        MetabaseSettings.set("color-scheme", "dark");
+        jest.runAllTimers();
+      });
+
+      expect(getHeading()).not.toHaveStyle({ color: DARK_TEXT_COLOR });
+      jest.useRealTimers();
     });
 
     it("should start with the choice kept in the browser", () => {
